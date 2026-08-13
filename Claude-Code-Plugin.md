@@ -25,13 +25,17 @@ The TUI's Plugin tab writes exactly that entry for you with <kbd>f</kbd>. The ma
 
 | Tool | Input | Returns | Cost |
 |------|-------|---------|------|
-| `list_profiles` | none | every profile with cached 5h / 7d percentages, provider, tier, active flag, live-session flag, observed throughput | none, reads the disk cache |
-| `which` | none | the profile owning this session's credentials, its plan, its throughput | none |
-| `switch` | `name` | relinks the global active profile | none |
+| `list_profiles` | `names` (optional, case-insensitive), `format` | every profile with cached 5h / 7d percentages, provider, tier, endpoint host, active flag | none, reads the disk cache |
+| `which` | `format` | the profile owning this session's credentials, its plan, its throughput | none |
+| `switch` | `name`, `format` | relinks the global active profile | none |
 | `delegate` | see below | the target account's answer, or a `job_id` | **a real usage window on the target account** |
-| `delegate_result` | `job_id`, `wait_secs` (0-60, default 0) | a backgrounded job's envelope, or its running status | none |
+| `delegate_result` | `job_id`, `wait_secs` (0-60, default 0), `format` | a backgrounded job's envelope, or its running status | none |
+
+Every tool takes `format` and answers in prose by default; pass `format: "json"` for the structured payload. An unrecognized value is refused by name, never treated as prose.
 
 `which` is the authority on which account owns the current session. `list_profiles` reads a cache and can lag it.
+
+`list_profiles` answers for every profile by default, and `names` narrows it to the ones you ask for. Two fields appear only when they have something to say: the live-session flag when a clauth-managed session already owns that profile, and the throughput rows when a model there is degraded or was recently rate-limited. On a 27-profile fleet that reply is just over half the size it would otherwise be, which matters because the model is told to call it at the start of every session.
 
 ## `switch` inside a session
 
@@ -45,8 +49,10 @@ Runs a headless `claude -p` under another profile and returns what it produced.
 
 | Field | Type | Default |
 |-------|------|---------|
-| `profile` | string | required |
-| `prompt` | string | required |
+| `profile` | string | exactly one of `profile` / `profiles` |
+| `profiles` | array of strings | exactly one of `profile` / `profiles`; background-only fan-out |
+| `prompt` | string | exactly one of `prompt` / `prompt_file` |
+| `prompt_file` | string | exactly one of `prompt` / `prompt_file`; path relative to `cwd` |
 | `model` | string | the profile's own default |
 | `cwd` | string | the server's working directory |
 | `env` | object | none |
@@ -57,10 +63,15 @@ Runs a headless `claude -p` under another profile and returns what it produced.
 | `isolated` | bool | `false` |
 | `background` | bool | `false` |
 | `monitor` | bool | `false` |
+| `format` | string | `prose` (default), or `json` |
 
 **Cost.** A delegate to a subscription account opens a real 5-hour window there. To a pay-as-you-go API-key account it bills real money. To a prepaid plan account it draws down quota you already bought, so it costs nothing extra. Call `list_profiles` first to pick the account with headroom.
 
 **What it sees.** Only the prompt you pass. It has no view of the calling conversation, so the prompt has to carry the whole task.
+
+**Prompt file.** `prompt_file` reads the prompt from a path relative to the delegate's `cwd` instead of passing it inline, so a long reusable prompt costs your context nothing to hand over. It is validated against `cwd` and refused by name when it is absolute, escapes `cwd`, resolves through a symlink outside `cwd`, or is over 64 KiB. Give exactly one of `prompt` / `prompt_file`.
+
+**Fan-out.** `profiles` spawns one delegate per named account, background-only, and spends one real usage window per account. It returns one `job_id` per account and echoes the resolved target list. Duplicate names (case-insensitive), unknown names, and a blocking call are refused before any spawn. Give exactly one of `profile` / `profiles`.
 
 **Recursion.** Hard-capped at depth 1. A delegated session cannot call `delegate` again.
 
@@ -78,4 +89,8 @@ Runs a headless `claude -p` under another profile and returns what it produced.
 
 ## What the server tells the model
 
-On connect it sends a short brief: the five tools, their cost model, what `switch` would do to this specific session, a reminder that a delegate sees only its prompt, and a roster of your profiles as of session start. Live usage numbers are deliberately left out of that snapshot, since they go stale immediately. `list_profiles` is the live read.
+On connect it sends a short brief: a one-line index of the five tools, their cost model, what `switch` would do to this specific session, and a roster of your profiles as of session start. A `clauth start` session gets one more note: its runtime directory is mostly symlinks onto your real `~/.claude`, so an edit there is an edit to the global file.
+
+The roster groups profiles that share a provider, tier and endpoint host onto one line, and leads with the account that has the most window left. Live usage numbers are deliberately left out of that snapshot, since they go stale immediately; only the ordering reflects them. `list_profiles` is the live read.
+
+Everything specific to one tool rides that tool's own description rather than the brief: what a delegate costs, that it sees only its prompt, the depth cap. It loads when the tool does, and is never stated twice.
