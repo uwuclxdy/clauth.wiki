@@ -133,6 +133,7 @@ clauth keeps no file for the queue: it derives the last open from `usage_history
 | `profiles` | list | `[]` | display order |
 | `fallback_chain` | list | `[]` | ordered chain members ([Auto-switch](Auto-Switch)) |
 | `refresh_interval_ms` | int | `90000` | usage poll cadence, 10 s to 1 h |
+| `context_nudge_threshold_tokens` | int | none | context-window nudge threshold in tokens, 50k to 2M |
 | `refresh_spent_accounts` | bool | `true` | keep polling accounts at 100% |
 | `auto_start_queue` | bool | `false` | interleave the `auto_start` ping so windows open `5h / N` apart |
 | `preemptive_rotation` | bool | `true` | rotate OAuth ahead of expiry; `false` waits for a rejection |
@@ -192,7 +193,8 @@ A key clauth does not know (written by a newer release, or added by hand) is kep
   ai_pricelog_v4_price_cache.json  # ai-pricelog model prices for the cost lens
   status_cache.json        # status.claude.com incident feed
   status.json              # the daemon's published snapshot (see Daemon)
-  auth_token.json          # the REST API's bearer token, created by `--print-token` (0600)
+  devices.json             # devices paired with the REST API: name, tier, a SHA-256 of each token (0600)
+  pairing.json             # the waiting pairing code's SHA-256 while `clauth devices pair` runs (0600)
   tls.json                 # REST API certificate directory, written on the first `--listen` start
   session_profiles.json    # which account each Claude Code session ran on
   token_ledger.json        # the per-day token ledger behind the Tokens tab
