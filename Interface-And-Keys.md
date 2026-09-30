@@ -7,7 +7,7 @@
 | Tab | Holds | You can |
 |-----|-------|---------|
 | **Overview** | account table, live 5h / 7d bars, chain position, a read-only section of codex accounts | switch accounts, reorder them, pick which harness shows |
-| **Usage** | per-account window breakdown: 5h, 7d, per-model weeks, extra-usage spend, peak-rate state | refresh one account, toggle estimates and the pace marker |
+| **Usage** | per-account window breakdown: 5h, 7d, per-model weeks, extra-usage spend, peak-rate state | refresh one account, toggle estimates and the pace marker, edit the account's note |
 | **Tokens** | global Claude Code token stats and API-equivalent cost | drill into models, change the period lens, count cache tokens |
 | **Setup** | per-account endpoint, key, env, model routing, auto-start | edit any of it, log in, log out, disable, delete |
 | **Fallback** | the auto-switch chain | reorder members, edit thresholds, flip gates, set a spend ceiling |
@@ -28,7 +28,7 @@ Codex accounts ([Codex](Codex)) sit under the Claude Code rows in a section head
 | <kbd>←</kbd> <kbd>→</kbd> (or <kbd>tab</kbd> / <kbd>⇧tab</kbd>) | previous / next tab |
 | <kbd>↑</kbd> <kbd>↓</kbd> | move the selection, or scroll a detail pane |
 | <kbd>⏎</kbd> | act on the selected row (see below) |
-| <kbd>n</kbd> | new account |
+| <kbd>n</kbd> | new account · on the usage tab: edit the account's note |
 | <kbd>d</kbd> | open the divergence resolver, when one is pending |
 | <kbd>x</kbd> | dismiss the oldest toast, then the footer alert |
 | <kbd>a</kbd> | action menu for the current row |
@@ -73,7 +73,9 @@ Entries above the rule act on the account named in the menu's title bar; entries
 | Status | none | `refresh status`, `open in browser` |
 | every tab | none | `start daemon` / `stop daemon`, last |
 
-`start daemon` shows while no daemon runs and starts `clauth daemon` in the background, detached from the TUI: it keeps running after you quit the TUI or close its terminal, and writes its log to `~/.clauth/daemon.log`. It starts the plain daemon, so it serves no REST API; for the clauth app, run `clauth daemon --listen` yourself ([Daemon](Daemon)). `stop daemon` shows while one runs and stops it the way `clauth daemon --replace` does, taking the shunt gateway down with it (a daemon that takes over at once, such as a standby, runs its own). Neither shows while one of them is still working; a toast reports how it went.
+The usage tab claims <kbd>n</kbd> for the selected account's note: a free-form text block shown in full on the tab under `notes:` (`press n to add notes` while the account has none). <kbd>⏎</kbd> saves, <kbd>esc</kbd> cancels, <kbd>⌃j</kbd> starts a new line. The note is stored as `profiles/<name>/note.txt` (see [Configuration](Configuration#storage-layout)), so it follows the account on rename and goes with it on delete; everywhere else <kbd>n</kbd> still starts a new account.
+
+`start daemon` shows while no daemon runs and starts `clauth daemon` in the background, detached from the TUI: it keeps running after you quit the TUI or close its terminal, and writes its log to `~/.clauth/daemon.log`. It starts the plain daemon, so it serves no REST API; for the clauth app, run `clauth daemon --listen` yourself ([Daemon](Daemon)). `stop daemon` shows while one runs and stops it the way `clauth daemon --replace` does, taking the shunt gateway and every enabled proxy down with it (a daemon that takes over at once, such as a standby, runs its own). Neither shows while one of them is still working; a toast reports how it went.
 
 The active period or model filter is omitted from the Tokens menu, so the entries you see are the ones that would change something. `open provider console` follows the same idea from the other direction: it appears only on an account whose endpoint clauth knows a key page for, so an OAuth account's menu is one entry shorter.
 
@@ -143,7 +145,7 @@ The account list ends in an action row: `+ new`, which turns this pane into the 
 
 Four rows: `shunt`, `delegates`, `plugin`, and `herdr` (shown once herdr resolves; the tab probes for it in the background the first time you open it, and <kbd>r</kbd> probes again). A row's dot carries its health; the full readout lives in the detail pane. <kbd>⏎</kbd> descends into the selected row's detail (`delegates` excepted: its detail takes no keys). A fixable problem shows a dim `f  <verb>` line under the problem it fixes, and the footer shows `f <verb>`. On the list <kbd>f</kbd> fixes the first fixable problem on the selected row; in the `plugin` detail <kbd>↑</kbd>/<kbd>↓</kbd> walk the problems, the focused one highlighted, and <kbd>f</kbd> fixes it.
 
-`shunt` reports the managed gateway's status, read-only: the daemon's live verdict when it runs the gateway, else the gateway record's own. It names the binary, config and version it resolved, the state and its reason, then the pid and port. With no gateway adopted the state reads `not adopted`, followed by the config shunt would load from where the dashboard runs and a shunt already answering on the address that config sets, each only when there is one. When clauth cannot read that address (a YAML config, a `${...}` reference, port 0), a `bind  not read (...)` line says why, and the check falls back to shunt's default address. No action lives on this row yet.
+`shunt` reports the managed gateway's status, read-only: the daemon's live verdict when it runs the gateway, else the gateway record's own. It names the binary, config and version it resolved, the state and its reason, then the pid and port. With no gateway adopted the state reads `not adopted`, followed by the config shunt would load from where the dashboard runs and a shunt already answering on the address that config sets, each only when there is one. With no config found, the check asks shunt's default address; `SHUNT_SERVER__BIND` in the dashboard's environment moves it, as it moves shunt's own. When clauth cannot read that address (a YAML config, a `${...}` reference, port 0, an empty value), a `bind  not read (...)` line says why, and the check falls back to shunt's default address. No action lives on this row yet.
 
 `delegates` lists the `clauth mcp` job store in its detail. The row's dot reads green while a job runs and dim when none; a recent delegate rate-limit warning names the accounts in its detail. The detail binds no key: a delegate is stopped through the plugin's `monitor` tool ([Claude Code plugin](Claude-Code-Plugin)).
 
