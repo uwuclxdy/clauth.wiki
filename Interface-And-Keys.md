@@ -1,12 +1,12 @@
 # Interface and keys
 
-`clauth` opens on the Overview tab. <kbd>←</kbd> <kbd>→</kbd> move between tabs, <kbd>?</kbd> lists every binding for the tab you are on, <kbd>q</kbd> twice quits.
+`clauth` opens on the Overview tab. <kbd>←</kbd> <kbd>→</kbd> move between tabs except while Usage or Tokens model detail has focus: <kbd>←</kbd> returns to the selector and <kbd>→</kbd> does nothing there. <kbd>?</kbd> lists every binding for the tab you are on; <kbd>q</kbd> twice quits from the top level.
 
 ## Tabs
 
 | Tab | Holds | You can |
 |-----|-------|---------|
-| **Overview** | account table, live 5h / 7d bars, chain position, a read-only section of codex accounts | switch accounts, reorder them, pick which harness shows |
+| **Overview** | account table, live 5h / 7d bars, chain position, selectable codex accounts | switch or reorder Claude Code accounts, browse codex accounts, pick which harness shows |
 | **Usage** | per-account window breakdown: 5h, 7d, per-model weeks, extra-usage spend, peak-rate state | refresh one account, toggle estimates and the pace marker, edit the account's note |
 | **Tokens** | global Claude Code token stats and API-equivalent cost | drill into models, change the period lens, count cache tokens |
 | **Setup** | per-account endpoint, key, env, model routing, auto-start | edit any of it, log in, log out, disable, delete |
@@ -17,7 +17,7 @@
 
 The active account is orange. A `▲` on an account's row means the provider behind it is on peak-rate hours right now — some providers charge more at set times of day (DeepSeek roughly doubles its API rate; Z.ai's GLM peak hours consume the coding plan's quota faster). The active account's `●` outranks `▲` on its own row, so an active account on peak hours keeps its dot and `▲` shows on the other accounts. The Usage tab's `pricing` row names the state, the countdown to the next switch, and nothing renders for flat-rate accounts. The marker follows the provider's own published rate schedule, never which models the profile pins; an account on an endpoint clauth doesn't recognize shows none. A codex account's banked usage-limit resets show as `↺ N` on its Overview row while one is available — `clauth limit-reset` spends one ([Codex](Codex#use-a-usage-limit-reset)). Usage numbers are cached on disk, so they stay on screen when the API is rate-limited or unreachable. Once those figures age past the refresh cadence's stale threshold, the Usage tab's status block adds a `[ stale ]` pill; it reads the age of the reading — an OAuth account's own fetch stamp, one it cannot date reading stale at once, or a third-party account's cache write time — not the last fetch outcome, so a `[ cached ]` pill and it can appear together. On the fallback chain panel below the accounts, `↲ ~40m` beside a member names the account the chain switches to next, and roughly when.
 
-Codex accounts ([Codex](Codex)) sit under the Claude Code rows in a section headed `codex — switch with clauth <name>` (the command in the blue accent), in the same columns: name (bold, in the blue accent, when it is the active codex profile), plan, 5h and 7d, with `—` where nothing is cached, and a dim `↺ N` after the columns while the account holds a banked usage-limit reset ([Codex](Codex#use-a-usage-limit-reset)). The section is read-only: no cursor reaches it, <kbd>⏎</kbd> and <kbd>a</kbd> never act on a codex row, and there is no live or timer cell. A codex row shows the same `×` marker when its chain is quarantined, and its plan cell falls back to the plan the account's login claims while no poll has cached one. The accounts panel title carries the active filter — plain `ACCOUNTS` unfiltered, `ACCOUNTS ─ claude` / `ACCOUNTS ─ codex` filtered, the harness name in dim text (the border rule supplies the dashes) — and its right edge shows the by-harness counts (`52 claude · 1 codex`, an empty roster's harness omitted), the first thing to go on a narrow terminal. The header's line 2 opens with `[ N live ]`, every live session clauth can see, whatever account it runs on (dim at `[ 0 live ]`, `[ — live ]` when clauth cannot read where it tracks them), then holds the gauge and the status dot; a narrow terminal drops the live count first.
+Codex accounts ([Codex](Codex)) sit under the Claude Code rows in a section headed `codex — switch with clauth <name>` (the command in the blue accent), in the same columns: name (bold, in the blue accent, when it is the active codex profile), plan, 5h and 7d, with `—` where nothing is cached, and a dim `↺ N` after the columns while the account holds a banked usage-limit reset ([Codex](Codex#use-a-usage-limit-reset)). The rows are selectable: <kbd>↑</kbd> and <kbd>↓</kbd> reach every codex account, including the last one in a short viewport; <kbd>⏎</kbd> does not switch a codex account, and <kbd>a</kbd> opens tab-wide actions without an account group. There is no live or timer cell. A codex row shows the same `×` marker when its chain is quarantined, and its plan cell falls back to the plan the account's login claims while no poll has cached one. The accounts panel title carries the active filter — plain `ACCOUNTS` unfiltered, `ACCOUNTS ─ claude` / `ACCOUNTS ─ codex` filtered, the harness name in dim text (the border rule supplies the dashes) — and its right edge shows the by-harness counts (`52 claude · 1 codex`, an empty roster's harness omitted), the first thing to go on a narrow terminal. The header's line 2 opens with `[ N live ]`, every live session clauth can see, whatever account it runs on (dim at `[ 0 live ]`, `[ — live ]` when clauth cannot read where it tracks them), then holds the gauge and the status dot; a narrow terminal drops the live count first.
 
 ## Keys
 
@@ -25,7 +25,7 @@ Codex accounts ([Codex](Codex)) sit under the Claude Code rows in a section head
 
 | Key | Action |
 |-----|--------|
-| <kbd>←</kbd> <kbd>→</kbd> (or <kbd>tab</kbd> / <kbd>⇧tab</kbd>) | previous / next tab |
+| <kbd>←</kbd> <kbd>→</kbd> (or <kbd>tab</kbd> / <kbd>⇧tab</kbd>) | previous / next tab; in descended Usage or Tokens model detail, <kbd>←</kbd> returns to the selector and <kbd>→</kbd> does nothing, while <kbd>tab</kbd> / <kbd>⇧tab</kbd> still switch tabs |
 | <kbd>↑</kbd> <kbd>↓</kbd> | move the selection through long lists without snapping it to an edge, or scroll a detail pane |
 | <kbd>⏎</kbd> | act on the selected row (see below) |
 | <kbd>n</kbd> | new account · on the usage tab: edit the account's note |
@@ -37,7 +37,7 @@ Codex accounts ([Codex](Codex)) sit under the Claude Code rows in a section head
 | <kbd>q</kbd> | step back, or arm quit at the top level; press again to confirm |
 | <kbd>ctrl</kbd>+<kbd>c</kbd> | quit from anywhere |
 
-Toasts stack in the top-right corner, at most three lines each: a longer message ends its third line in `…`.
+A descended Usage or Tokens model detail scrolls one line with <kbd>↑</kbd> / <kbd>↓</kbd> and one current viewport with <kbd>PageUp</kbd> / <kbd>PageDown</kbd>; <kbd>esc</kbd> or <kbd>←</kbd> returns to its selector without changing the selected account or model. A scrollbar appears only when content overflows. Toasts stack in the top-right corner, at most three lines each: a longer message ends its third line in `…`.
 
 ### Tab-dependent
 
@@ -45,8 +45,8 @@ Toasts stack in the top-right corner, at most three lines each: a longer message
 |-----|----------|
 | <kbd>r</kbd> | Usage: refresh the selected account only. Tokens / Status / Services: reload that tab's data. Everywhere else: refresh every Claude Code account |
 | <kbd>t</kbd> | Tokens: cycle the period lens. Everywhere else: force-rotate every Claude Code account's token, after a confirm |
-| <kbd>⏎</kbd> | Overview: switch to the selected account. Tokens: open the model breakdown. Setup / Fallback: open a detail row, or commit an edit; on a Fallback card's `preferred days` row, open the day picker. Status / Services: open the detail (on the `shunt` card's focused `enabled` row, flip it) |
-| <kbd>⇧↑</kbd> <kbd>⇧↓</kbd> | Overview: reorder accounts. Fallback (chain focus): reorder chain members |
+| <kbd>⏎</kbd> | Overview: switch to the selected Claude Code account; inert on a codex row. Usage: descend into the selected account's detail to scroll its full breakdown. Tokens: open the model breakdown, then descend into the selected model's detail; a view with no model has no detail to open. Setup / Fallback: open a detail row, or commit an edit; on a Fallback card's `preferred days` row, open the day picker. Status / Services: open the detail (on the `shunt` card's focused `enabled` row, flip it) |
+| <kbd>⇧↑</kbd> <kbd>⇧↓</kbd> | Overview: reorder Claude Code accounts; inert on a codex row. Fallback (chain focus): reorder chain members |
 | <kbd>space</kbd> | Config: cycle a value. Setup `model` row and Fallback toggle rows: flip. Fallback `preferred days`: step `never` → `weekdays` → `weekends` → `every day` and back to `never`, saving each step; a custom set is one more stop after `every day` until you leave the card. Services `shunt` card, on the focused `enabled` row: flip it |
 | <kbd>+</kbd> <kbd>-</kbd> | Fallback detail: step `rotate at` or `weekly at` by 5 |
 | <kbd>e</kbd> | Usage: toggle burn estimates |
@@ -58,7 +58,7 @@ The day picker on a Fallback card's `preferred days` row shows each weekday as `
 
 On macOS, <kbd>t</kbd> skips any account holding a live `clauth start` session: that session's login lives in a Keychain item clauth cannot write, so rotating it would sign the session out.
 
-The footer labels <kbd>c</kbd> `harness` on the Overview; the <kbd>?</kbd> help for that tab does not list it. With the Overview showing codex rows alone, the keys bound to the Claude Code selection (<kbd>↑</kbd> <kbd>↓</kbd>, <kbd>⇧↑</kbd> <kbd>⇧↓</kbd>, <kbd>⏎</kbd>) do nothing and a toast says `claude rows are hidden, press c`; <kbd>a</kbd> opens the tab-wide entries alone. <kbd>n</kbd>, <kbd>r</kbd> and <kbd>t</kbd> keep working on the Claude Code accounts; neither refresh nor rotation reaches a codex row (codex usage polls on the refresh interval alone, and a codex chain rotates only in the background). On every other tab <kbd>c</kbd> keeps its own meaning or none.
+The footer labels <kbd>c</kbd> `harness` on the Overview; the <kbd>?</kbd> help for that tab does not list it. With the Overview showing codex rows alone, <kbd>↑</kbd> and <kbd>↓</kbd> select codex accounts and the scrollbar follows; <kbd>⇧↑</kbd>, <kbd>⇧↓</kbd> and <kbd>⏎</kbd> do not change a Claude Code account, and <kbd>a</kbd> opens tab-wide entries alone. <kbd>n</kbd>, <kbd>r</kbd> and <kbd>t</kbd> keep working on the Claude Code accounts; neither refresh nor rotation reaches a codex row (codex usage polls on the refresh interval alone, and a codex chain rotates only in the background). On every other tab <kbd>c</kbd> keeps its own meaning or none.
 
 ## Action menus
 
